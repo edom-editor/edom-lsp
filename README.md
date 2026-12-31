@@ -76,7 +76,8 @@ package: compiled into edom and not sandboxed.
 The servers, on `PATH`. The defaults: `rust-analyzer`, `tinymist` (or `typst-lsp`),
 `lake serve` (Lean 4), `nil` (Nix), `typescript-language-server`, `gopls`, `clangd`,
 `pyright-langserver` (or `pylsp`), the `vscode-html`, `-css` and `-json` language servers,
-`lua-language-server`, `zls`, `haskell-language-server-wrapper` and `helia lsp`. A
+`lua-language-server`, `zls`, `haskell-language-server-wrapper`, `helia lsp` and `antt lsp`
+(AnTT). A
 language whose server is missing is reported once and left alone.
 
 ## Using it

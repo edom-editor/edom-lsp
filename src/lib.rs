@@ -256,6 +256,8 @@ pub const DEFAULT_SERVER_PROGRAMS: &[(&[&str], &[&[&str]])] = &[
         &["haskell-mode"],
         &[&["haskell-language-server-wrapper", "--lsp"]],
     ),
+    // AnTT, Anthropic's proof assistant (its edom package, edom-antt, has antt-mode).
+    (&["antt-mode"], &[&["antt", "lsp"]]),
 ];
 
 /// [`DEFAULT_SERVER_PROGRAMS`] as the setting keeps it, as the Lisp would send
@@ -317,6 +319,7 @@ fn root_markers_of(program: &str) -> &'static [&'static str] {
         "zls" => &["build.zig"],
         "haskell-language-server-wrapper" => &["hie.yaml", "cabal.project", "stack.yaml"],
         "lua-language-server" => &[".luarc.json"],
+        "antt" => &["antt-project.json"],
         _ => &[],
     }
 }
@@ -3020,6 +3023,9 @@ mod tests {
         assert_eq!(typst.commands, [["tinymist"], ["typst-lsp"]]);
         let rust = servers.iter().find(|s| s.language == "rust").unwrap();
         assert_eq!(rust.root_markers, ["Cargo.toml"]);
+        let antt = servers.iter().find(|s| s.language == "antt").unwrap();
+        assert_eq!(antt.commands, [["antt", "lsp"]]);
+        assert_eq!(antt.root_markers, ["antt-project.json"]);
         let ts = servers.iter().find(|s| s.language == "javascript").unwrap();
         let ids: Vec<&str> = ts.modes.iter().map(|m| m.language.as_str()).collect();
         assert_eq!(ids, ["javascript", "typescript", "typescriptreact"]);

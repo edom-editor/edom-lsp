@@ -49,7 +49,7 @@ Default, in order: `helia-mode` → `helia lsp`; `typst-ts-mode` → `tinymist`,
 `vscode-html-language-server --stdio`; `css-mode` → `vscode-css-language-server --stdio`;
 `json-ts-mode` → `vscode-json-language-server --stdio`; `lua-ts-mode` →
 `lua-language-server`; `zig-mode` → `zls`; `haskell-mode` →
-`haskell-language-server-wrapper --lsp`.
+`haskell-language-server-wrapper --lsp`; `antt-mode` → `antt lsp`.
 
 | Command | Effect | Keys |
 |---|---|---|

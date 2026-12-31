@@ -956,6 +956,43 @@ fn the_owners_server_programs_choose_a_server_by_the_buffers_major_mode() {
     );
 }
 
+/// A buffer whose first mode has no server gets one when its mode becomes one that has:
+/// what a lazy package's mode does (edom's SYN-0011), whose file opens in the core's
+/// tree-sitter mode while the package loads (`antt-ts-mode`, then edom-antt's `antt-mode`).
+// spec: packages/lsp#R7
+#[test]
+fn a_buffer_is_served_once_its_major_mode_has_a_server() {
+    let mut ed = lsp_editor();
+    let fs = Arc::new(MemFs::new());
+    fs.add_file("/proj/web/a.ts", "let n = 1;\n");
+    ed.set_file_system(fs);
+    let processes = Arc::new(MemProcesses::new());
+    let log: Arc<Mutex<Vec<Json>>> = Arc::default();
+    let for_server = log.clone();
+    processes.piped_program("my-tsls", move |_| fake_server(for_server.clone(), false));
+    ed.set_process_runner(processes.clone());
+    ed.api().set_lsp(true);
+    ed.trust_directory(Path::new("/proj"), false).unwrap();
+    let value = Value::List(vec![Value::List(vec![
+        word("tsx-ts-mode"),
+        word("my-tsls"),
+        word("--stdio"),
+    ])]);
+    ed.package_set("edom-lsp", "server-programs", value)
+        .unwrap();
+    let ts = ed.open_file("/proj/web/a.ts").unwrap();
+    assert_eq!(ed.major_mode(ts), Some("typescript-ts-mode"));
+    keys(&mut ed, "C-g");
+    ed.poll_background();
+    assert!(!ed.view().lsp_attached(ts));
+    assert!(processes.spawned().is_empty());
+    // The mode the server is for: it starts after the next command.
+    ed.set_major_mode(ts, "tsx-ts-mode").unwrap();
+    keys(&mut ed, "C-g");
+    wait_until(&mut ed, "the server", 10, |ed| ed.view().lsp_ready(ts));
+    assert_eq!(processes.spawned()[0].program, "my-tsls");
+}
+
 /// A file whose server is not installed, in a directory not trusted, asks nothing: no
 /// server would start (LSP-0012). With the server there, the trust question is asked.
 // spec: packages/lsp#R3, platform/processes#R10
